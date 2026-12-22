@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+*.tmp
+node_modules/
+archive/
+Shardbound-web/
+*.zip
