@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if (/netlify\.app$/.test(location.hostname)) document.documentElement.classList.add("badge");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120e24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shardbound">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Shardbound</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="controls">
+    <div id="zoneL" class="zone"></div>
+    <div id="zoneR" class="zone"></div>
+    <div id="knobL" class="knob"><i></i></div>
+    <div id="knobR" class="knob aim"><i></i></div>
+    <div id="rightBtns">
+      <button class="cbtn" id="bAuto">AUTO<br>AIM</button>
+      <button class="cbtn pot" id="bMp"><i class="flask mp"></i><b>0</b></button>
+      <button class="cbtn pot" id="bHp"><i class="flask hp"></i><b>0</b></button>
+      <button class="cbtn big" id="bAbil"><img alt=""><span class="cost"></span></button>
+    </div>
+  </div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="hudBtns">
+    <button class="hb" id="bInv" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+    <button class="hb" id="bHome" aria-label="Return to Haven"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7 M6 10v10h12V10 M10 20v-5h4v5"/></svg></button>
+    <button class="hb" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </div>
+  <button id="bAction" class="hidden">Enter</button>
+  <div id="bagBar" class="hidden"><div class="slots"></div><button id="bTakeAll">Take all</button></div>
+</div>
+<div id="safe"></div>
+<div id="toasts"></div>
+<div id="banner"><b></b><span></span></div>
+
+<div id="screens">
+  <section id="s-title" class="screen">
+    <div class="logo"><div class="logo-main">SHARDBOUND</div><div class="logo-sub">Loot &middot; Level &middot; Survive</div></div>
+    <div class="col">
+      <button class="big gold" data-act="heroes" id="btnPlay">Play</button>
+      <div class="row tight">
+        <button class="small" data-act="pets">Pets</button>
+        <button class="small" data-act="guide">Guide</button>
+        <button class="small" data-act="help">How to play</button>
+        <button class="small" data-act="settings">Settings</button>
+      </div>
+    </div>
+    <div class="season" id="titleSeason"></div>
+    <div class="foot" id="titleFoot"></div>
+  </section>
+
+  <section id="s-heroes" class="screen">
+    <header class="bar"><button class="small" data-act="title">&#8249; Back</button><h2>Your heroes</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="heroList"></div>
+  </section>
+
+  <section id="s-pets" class="screen dim">
+    <header class="bar"><button class="small" data-act="closepets">&#8249; Back</button><h2>Pets</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="petList"></div>
+  </section>
+
+  <section id="s-shop" class="screen dim">
+    <header class="bar"><button class="small" data-act="closeshop">&#8249; Back</button><h2>Key Shop</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="shopList"></div>
+  </section>
+
+  <section id="s-ench" class="screen dim">
+    <header class="bar"><button class="small" data-act="closeench">&#8249; Back</button><h2>Enchanter</h2><div class="wallet"><i class="dust-ico"></i><span class="dustCount">0</span><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="enchSeason"></div>
+    <div id="enchBody"><div id="enchItems"></div><div id="enchPanel"></div></div>
+  </section>
+
+  <section id="s-board" class="screen dim">
+    <header class="bar"><button class="small" data-act="closeboard">&#8249; Back</button><h2>Bounty Board</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="boardList"></div>
+  </section>
+
+  <section id="s-guide" class="screen dim">
+    <header class="bar"><button class="small" data-act="back">&#8249; Back</button><h2>Guide</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="guideTabs"></div>
+    <div id="guideBody"></div>
+  </section>
+
+  <section id="s-classes" class="screen">
+    <header class="bar"><button class="small" data-act="title">&#8249; Back</button><h2>Choose a class</h2><div class="wallet"><i class="coin-ico"></i><span class="goldCount">0</span></div></header>
+    <div id="classList"></div>
+  </section>
+
+  <section id="s-inv" class="screen dim">
+    <div class="invwrap">
+      <div class="pane statpane">
+        <div class="who"><canvas id="invPortrait" width="96" height="96"></canvas><div><b id="invName"></b><span id="invLevel"></span></div></div>
+        <div id="statList"></div>
+        <div id="invSeason"></div>
+      </div>
+      <div class="pane gearpane">
+        <h3>Equipped</h3><div id="equipSlots" class="grid4"></div>
+        <h3>Backpack</h3><div id="invSlots" class="grid4"></div>
+        <div class="belt"><span><i class="flask hp"></i> <b id="potHp">0</b></span><span><i class="flask mp"></i> <b id="potMp">0</b></span><span><i class="coin-ico"></i> <b id="invGold">0</b></span></div>
+      </div>
+      <div class="pane sidepane" id="sidePane">
+        <h3 id="sideTitle">Vault</h3><div id="sideSlots" class="grid4"></div>
+        <p class="hint" id="sideHint"></p>
+      </div>
+    </div>
+    <div id="detail"></div>
+    <button class="closeX" data-act="closeinv">&times;</button>
+  </section>
+
+  <section id="s-map" class="screen dim">
+    <div class="maphead"><b id="mapTitle">Map</b><span>Tap anywhere to teleport there</span></div>
+    <canvas id="bigmap"></canvas>
+    <button class="closeX" data-act="closemap">&times;</button>
+  </section>
+
+  <section id="s-pause" class="screen dim">
+    <div class="panel">
+      <h2>Paused</h2>
+      <div class="col">
+        <button class="gold" data-act="resume">Resume</button>
+        <button data-act="recall">Return to Haven</button>
+        <button data-act="pets">Pets</button>
+        <button data-act="guide">Guide</button>
+        <button data-act="settings">Settings</button>
+        <button data-act="savequit">Save &amp; quit to title</button>
+        <button class="small danger" data-act="retire">Retire hero</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-settings" class="screen dim">
+    <div class="panel">
+      <h2>Settings</h2>
+      <label class="toggle"><span>Sound effects</span><input type="checkbox" data-set="sfx"><i></i></label>
+      <label class="toggle"><span>Music</span><input type="checkbox" data-set="music"><i></i></label>
+      <label class="toggle"><span>Screen shake</span><input type="checkbox" data-set="shake"><i></i></label>
+      <label class="toggle"><span>Auto-aim when not aiming</span><input type="checkbox" data-set="autoaim"><i></i></label>
+      <div class="row">
+        <button class="small danger" data-act="reset">Erase all data</button>
+        <button class="small gold" data-act="back">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-help" class="screen dim">
+    <div class="panel help">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Move</b> with your left thumb anywhere on the left side.</li>
+        <li><b>Aim and shoot</b> by dragging your right thumb. With <b>Auto aim</b> on, you also shoot the nearest enemy on your own.</li>
+        <li><b>Ability</b> button uses your class power (costs mana).</li>
+        <li>Enemies drop <b>loot bags</b>. Stand on one and tap items to take them. Gold and purple bags hold the best gear.</li>
+        <li>Open the <b>backpack</b> to equip gear, drink <b>Essences</b> for permanent stats, and store items in the <b>Vault</b> in Haven.</li>
+        <li>The island gets harder toward its <b>center</b>. Bosses appear in every region and can open <b>dungeon portals</b>.</li>
+        <li>Monsters drop <b>gold</b>. Sell unwanted items for more. Spend gold on extra <b>Vault space</b> (at the Vault) and extra <b>hero slots</b> (on the Your heroes screen).</li>
+        <li>Tap the <b>minimap</b> to open the full map and teleport anywhere.</li>
+        <li><b>Death is permanent.</b> Your hero and gear are lost, but the Vault and gold stay. Tap the house to escape to Haven.</li>
+        <li>Open the <b>Guide</b> to see every class, item, monster and boss, and where loot drops.</li>
+      </ul>
+      <div class="row"><button class="gold" data-act="back">Got it</button></div>
+    </div>
+  </section>
+
+  <section id="s-death" class="screen dim">
+    <div class="panel">
+      <h2 class="lose">You have fallen</h2>
+      <div class="stats" id="deathStats"></div>
+      <p class="hint">Your Vault and gold are safe.</p>
+      <div class="row"><button class="gold" data-act="title">Continue</button></div>
+    </div>
+  </section>
+
+  <section id="s-confirm" class="screen dim">
+    <div class="panel">
+      <h2 id="confirmTitle"></h2>
+      <p class="hint" id="confirmText"></p>
+      <div class="row"><button data-act="back">Cancel</button><button class="danger" id="confirmYes">Yes</button></div>
+    </div>
+  </section>
+</div>
+
+<div id="rotate"><div class="phone"></div><p>Turn your phone sideways to play</p></div>
+
+<script src="js/util.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/events.js"></script>
+<script src="js/enchant.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>
